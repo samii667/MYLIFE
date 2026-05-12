@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MyLife">
+<meta name="theme-color" content="#0a0a0a">
+<title>MyLife</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0a;
+  --bg2: #111111;
+  --bg3: #1a1a1a;
+  --bg4: #222222;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #f0ede8;
+  --text2: #888880;
+  --text3: #555550;
+  --accent: #e8e0d0;
+  --green: #4a7c59;
+  --green-light: #6aaf7e;
+  --red: #8b3a3a;
+  --red-light: #c05555;
+  --amber: #8b6a2a;
+  --amber-light: #c49a45;
+  --mono: 'DM Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); overflow: hidden; }
+
+/* Layout */
+.app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+.topbar { padding: calc(var(--safe-top) + 16px) 20px 12px; display: flex; align-items: flex-end; justify-content: space-between; flex-shrink: 0; }
+.top-date { font-family: var(--mono); font-size: 11px; color: var(--text3); letter-spacing: 0.06em; text-transform: uppercase; }
+.top-title { font-size: 18px; font-weight: 500; color: var(--text); }
+.top-streak { font-family: var(--mono); font-size: 11px; color: var(--text3); }
+
+.content { flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding: 0 0 100px; }
+.section { display: none; padding: 0 20px; animation: fadeIn 0.2s ease; }
+.section.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Bottom nav */
+.nav { position: fixed; bottom: 0; left: 0; right: 0; padding: 10px 0 calc(var(--safe-bottom) + 10px); background: var(--bg); border-top: 0.5px solid var(--border); display: flex; z-index: 100; }
+.nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0; cursor: pointer; transition: opacity 0.15s; }
+.nav-item.active .nav-icon { color: var(--text); }
+.nav-item.active .nav-label { color: var(--text); }
+.nav-icon { font-size: 20px; color: var(--text3); transition: color 0.15s; }
+.nav-label { font-size: 9px; color: var(--text3); font-family: var(--mono); letter-spacing: 0.04em; text-transform: uppercase; transition: color 0.15s; }
+
+/* Cards */
+.card { background: var(--bg2); border: 0.5px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 10px; }
+.card-sm { background: var(--bg3); border: 0.5px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; }
+.section-label { font-family: var(--mono); font-size: 10px; color: var(--text3); letter-spacing: 0.1em; text-transform: uppercase; margin: 20px 0 10px; }
+
+/* Sliders */
+.slider-wrap { margin-bottom: 18px; }
+.slider-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.slider-name { font-size: 13px; color: var(--text2); }
+.slider-num { font-family: var(--mono); font-size: 13px; color: var(--text); }
+input[type=range] {
+  -webkit-appearance: none; width: 100%; height: 2px;
+  background: var(--border2); border-radius: 1px; outline: none;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 20px; height: 20px;
+  border-radius: 50%; background: var(--text); cursor: pointer;
+  border: 3px solid var(--bg);
+}
+
+/* Textareas */
+textarea {
+  width: 100%; background: var(--bg3); border: 0.5px solid var(--border);
+  border-radius: 12px; padding: 12px 14px; color: var(--text); font-family: var(--sans);
+  font-size: 14px; resize: none; outline: none; line-height: 1.6;
+  margin-bottom: 10px; min-height: 80px;
+}
+textarea::placeholder { color: var(--text3); }
+textarea:focus { border-color: var(--border2); }
+
+/* Inputs */
+input[type=number], input[type=text] {
+  background: var(--bg3); border: 0.5px solid var(--border); border-radius: 10px;
+  padding: 10px 12px; color: var(--text); font-family: var(--mono); font-size: 14px;
+  outline: none; width: 100%;
+}
+input[type=number]:focus, input[type=text]:focus { border-color: var(--border2); }
+input[type=number]::placeholder, input[type=text]::placeholder { color: var(--text3); }
+
+/* Toggles */
+.toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 0.5px solid var(--border); }
+.toggle-row:last-child { border-bottom: none; }
+.toggle-name { font-size: 14px; color: var(--text2); }
+.toggle { position: relative; width: 40px; height: 22px; flex-shrink: 0; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.tslider { position: absolute; inset: 0; background: var(--bg4); border-radius: 11px; cursor: pointer; transition: 0.2s; border: 0.5px solid var(--border2); }
+.tslider:before { content: ''; position: absolute; width: 16px; height: 16px; left: 2px; top: 2px; background: var(--text3); border-radius: 50%; transition: 0.2s; }
+.toggle input:checked + .tslider { background: var(--green); border-color: var(--green-light); }
+.toggle input:checked + .tslider:before { transform: translateX(18px); background: #fff; }
+
+/* Tags */
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+.tag { padding: 6px 14px; border-radius: 20px; border: 0.5px solid var(--border2); font-size: 13px; color: var(--text2); cursor: pointer; transition: all 0.15s; background: transparent; font-family: var(--sans); }
+.tag.sel { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+/* Buttons */
+.btn-primary { width: 100%; padding: 14px; border-radius: 12px; border: none; background: var(--text); color: var(--bg); font-size: 14px; font-weight: 500; font-family: var(--sans); cursor: pointer; margin-top: 6px; transition: opacity 0.15s; }
+.btn-primary:active { opacity: 0.8; }
+.btn-secondary { padding: 10px 16px; border-radius: 10px; border: 0.5px solid var(--border2); background: transparent; color: var(--text2); font-size: 13px; font-family: var(--sans); cursor: pointer; }
+
+/* Metric cards */
+.metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.metric { background: var(--bg2); border: 0.5px solid var(--border); border-radius: 14px; padding: 14px; }
+.metric-label { font-family: var(--mono); font-size: 10px; color: var(--text3); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px; }
+.metric-val { font-family: var(--mono); font-size: 24px; font-weight: 400; color: var(--text); }
+.metric-sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+/* Finance */
+.balance-big { font-family: var(--mono); font-size: 40px; font-weight: 300; margin: 6px 0 4px; }
+.bal-pos { color: var(--green-light); }
+.bal-neg { color: var(--red-light); }
+.tx-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 0.5px solid var(--border); }
+.tx-item:last-child { border-bottom: none; }
+.tx-desc { font-size: 13px; color: var(--text2); }
+.tx-type { font-family: var(--mono); font-size: 10px; color: var(--text3); margin-top: 2px; }
+.tx-amt { font-family: var(--mono); font-size: 14px; }
+.tx-pos { color: var(--green-light); }
+.tx-neg { color: var(--red-light); }
+.tx-bet { color: var(--amber-light); }
+.type-btns { display: flex; gap: 6px; margin-bottom: 10px; }
+.type-btn { flex: 1; padding: 9px 6px; border-radius: 10px; border: 0.5px solid var(--border2); background: transparent; color: var(--text2); font-size: 12px; font-family: var(--mono); cursor: pointer; text-align: center; transition: all 0.15s; }
+.type-btn.sel { background: var(--bg3); color: var(--text); border-color: var(--border2); }
+
+/* Bars chart */
+.bars { display: flex; align-items: flex-end; gap: 5px; height: 64px; margin: 12px 0 4px; }
+.bar { flex: 1; border-radius: 3px 3px 0 0; background: var(--bg4); min-height: 3px; transition: height 0.4s ease; }
+.bar.today { background: var(--text2); }
+.bar.gym-day { background: var(--green); }
+.bar-days { display: flex; gap: 5px; margin-bottom: 16px; }
+.bar-day { flex: 1; text-align: center; font-family: var(--mono); font-size: 9px; color: var(--text3); text-transform: uppercase; }
+
+/* Correlations */
+.corr { padding: 10px 0; border-bottom: 0.5px solid var(--border); display: flex; align-items: flex-start; gap: 10px; }
+.corr:last-child { border-bottom: none; }
+.corr-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.corr-pos { background: var(--green-light); }
+.corr-neg { background: var(--red-light); }
+.corr-text { font-size: 13px; color: var(--text2); line-height: 1.5; }
+
+/* Saved toast */
+.toast { position: fixed; top: calc(var(--safe-top) + 60px); left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 8px 20px; border-radius: 20px; font-size: 13px; font-family: var(--mono); opacity: 0; transition: opacity 0.2s; pointer-events: none; z-index: 999; white-space: nowrap; }
+.toast.show { opacity: 1; }
+
+/* Scrollbar */
+.content::-webkit-scrollbar { width: 2px; }
+.content::-webkit-scrollbar-track { background: transparent; }
+.content::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 1px; }
+
+.gap { height: 8px; }
+.input-row { display: flex; gap: 8px; margin-bottom: 8px; }
+.small-label { font-size: 12px; color: var(--text3); margin-bottom: 6px; font-family: var(--mono); }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div>
+      <div class="top-date" id="top-date"></div>
+      <div class="top-title">mylife</div>
+    </div>
+    <div class="top-streak" id="top-streak"></div>
+  </div>
+
+  <div class="content">
+
+    <!-- MIND -->
+    <div id="s-mind" class="section active">
+      <div class="section-label">Mind & wellbeing</div>
+      <div class="slider-wrap">
+        <div class="slider-header"><span class="slider-name">Anxiété</span><span class="slider-num" id="v-anx">5</span></div>
+        <input type="range" min="1" max="10" value="5" step="1" oninput="sv('anx',this.value)">
+      </div>
+      <div class="slider-wrap">
+        <div class="slider-header"><span class="slider-name">Humeur</span><span class="slider-num" id="v-mood">5</span></div>
+        <input type="range" min="1" max="10" value="5" step="1" oninput="sv('mood',this.value)">
+      </div>
+      <div class="slider-wrap">
+        <div class="slider-header"><span class="slider-name">Vision du monde</span><span class="slider-num" id="v-world">5</span></div>
+        <input type="range" min="1" max="10" value="5" step="1" oninput="sv('world',this.value)">
+      </div>
+      <div class="slider-wrap">
+        <div class="slider-header"><span class="slider-name">Sommeil</span><span class="slider-num" id="v-sleep">7h</span></div>
+        <input type="range" min="2" max="12" value="7" step="0.5" oninput="sv('sleep',this.value,true)">
+      </div>
+      <div class="section-label">Triggers & relief</div>
+      <textarea placeholder="Ce qui a déclenché de l'anxiété..." id="t-trigger" rows="2"></textarea>
+      <textarea placeholder="Ce qui l'a réduite..." id="t-relief" rows="2"></textarea>
+      <div class="section-label">Journal</div>
+      <textarea placeholder="3 lignes. Pas besoin de plus." id="t-journal" rows="3"></textarea>
+      <button class="btn-primary" onclick="saveDay()">Enregistrer la journée</button>
+      <div class="gap"></div>
+    </div>
+
+    <!-- BODY -->
+    <div id="s-body" class="section">
+      <div class="section-label">Entraînement</div>
+      <div class="card">
+        <div class="toggle-row">
+          <span class="toggle-name">Séance muscu</span>
+          <label class="toggle"><input type="checkbox" id="gym-on" onchange="toggleGym()"><span class="tslider"></span></label>
+        </div>
+        <div id="gym-extra" style="display:none; padding-top:12px;">
+          <div class="slider-wrap">
+            <div class="slider-header"><span class="slider-name">Intensité</span><span class="slider-num" id="v-gym">7</span></div>
+            <input type="range" min="1" max="10" value="7" step="1" oninput="sv('gym',this.value)">
+          </div>
+          <div class="slider-wrap" style="margin-bottom:4px;">
+            <div class="slider-header"><span class="slider-name">Anxiété pendant</span><span class="slider-num" id="v-ganx">3</span></div>
+            <input type="range" min="1" max="10" value="3" step="1" oninput="sv('ganx',this.value)">
+          </div>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-name">Nicotine</span>
+          <label class="toggle"><input type="checkbox" id="nico-on" checked><span class="tslider"></span></label>
+        </div>
+      </div>
+      <div class="section-label">Données</div>
+      <div class="metrics">
+        <div class="metric">
+          <div class="metric-label">Steps</div>
+          <input type="number" placeholder="8000" id="n-steps" style="background:transparent; border:none; padding:0; font-family:var(--mono); font-size:24px; color:var(--text); width:100%; outline:none;">
+        </div>
+        <div class="metric">
+          <div class="metric-label">Calories</div>
+          <input type="number" placeholder="2200" id="n-cal" style="background:transparent; border:none; padding:0; font-family:var(--mono); font-size:24px; color:var(--text); width:100%; outline:none;">
+        </div>
+      </div>
+      <div class="section-label">Notes</div>
+      <textarea placeholder="Ressentis physiques du jour..." id="t-body" rows="3"></textarea>
+      <button class="btn-primary" onclick="saveDay()">Enregistrer</button>
+      <div class="gap"></div>
+    </div>
+
+    <!-- FINANCE -->
+    <div id="s-finance" class="section">
+      <div class="section-label">Solde</div>
+      <div class="card">
+        <div class="metric-label">Ce mois</div>
+        <div class="balance-big" id="bal-display">€0</div>
+        <div id="bal-sub" style="font-size:12px; color:var(--text3); font-family:var(--mono);"></div>
+      </div>
+      <div class="section-label">Ajouter</div>
+      <div class="card">
+        <div class="type-btns">
+          <button class="type-btn sel" id="tb-expense" onclick="setTx('expense')">— dépense</button>
+          <button class="type-btn" id="tb-income" onclick="setTx('income')">+ entrée</button>
+          <button class="type-btn" id="tb-bet" onclick="setTx('bet')">◎ paris</button>
+        </div>
+        <div class="small-label">Description</div>
+        <input type="text" placeholder="ex: café, courses..." id="tx-desc" style="margin-bottom:8px;">
+        <div class="small-label">Montant (€)</div>
+        <input type="number" placeholder="0" id="tx-amt" style="margin-bottom:10px;">
+        <button class="btn-primary" onclick="addTx()" style="margin-top:0;">Ajouter</button>
+      </div>
+      <div class="section-label">Transactions</div>
+      <div class="card">
+        <div id="tx-list"><p style="font-size:13px; color:var(--text3); font-family:var(--mono);">Aucune transaction</p></div>
+      </div>
+      <div class="gap"></div>
+    </div>
+
+    <!-- PROJECTS -->
+    <div id="s-projects" class="section">
+      <div class="section-label">Énergie du jour</div>
+      <div class="slider-wrap">
+        <div class="slider-header"><span class="slider-name">Énergie mise sur un projet</span><span class="slider-num" id="v-proj">3</span></div>
+        <input type="range" min="0" max="10" value="3" step="1" oninput="sv('proj',this.value)">
+      </div>
+      <div class="slider-wrap">
+        <div class="slider-header"><span class="slider-name">Ça avait du sens ?</span><span class="slider-num" id="v-sense">5</span></div>
+        <input type="range" min="1" max="10" value="5" step="1" oninput="sv('sense',this.value)">
+      </div>
+      <textarea placeholder="Sur quoi t'as mis de l'énergie (même 20 min compte)..." id="t-proj" rows="3"></textarea>
+      <textarea placeholder="Blocages du jour — juste les nommer..." id="t-block" rows="2"></textarea>
+      <textarea placeholder="Ce qui t'a surpris ou intrigué..." id="t-spark" rows="2"></textarea>
+      <button class="btn-primary" onclick="saveDay()">Enregistrer</button>
+      <div class="gap"></div>
+    </div>
+
+    <!-- ALIGN -->
+    <div id="s-align" class="section">
+      <div class="section-label">Alignement</div>
+      <div class="slider-wrap">
+        <div class="slider-header"><span class="slider-name">Je me sens aligné</span><span class="slider-num" id="v-align">5</span></div>
+        <input type="range" min="1" max="10" value="5" step="1" oninput="sv('align',this.value)">
+      </div>
+      <div class="card">
+        <div class="small-label">Comment ça se manifeste</div>
+        <div class="tags" id="align-tags">
+          <button class="tag" onclick="toggleTag(this)">Ancré</button>
+          <button class="tag" onclick="toggleTag(this)">Léger</button>
+          <button class="tag" onclick="toggleTag(this)">Dispersé</button>
+          <button class="tag" onclick="toggleTag(this)">Lourd</button>
+          <button class="tag" onclick="toggleTag(this)">En flux</button>
+          <button class="tag" onclick="toggleTag(this)">Résistance</button>
+          <button class="tag" onclick="toggleTag(this)">Clarté</button>
+          <button class="tag" onclick="toggleTag(this)">Brouillard</button>
+          <button class="tag" onclick="toggleTag(this)">Contresens</button>
+          <button class="tag" onclick="toggleTag(this)">Présent</button>
+          <button class="tag" onclick="toggleTag(this)">Absent</button>
+        </div>
+      </div>
+      <div class="section-label">Notes libres</div>
+      <textarea placeholder="Ce qui résonne ou cloche aujourd'hui..." id="t-align" rows="4"></textarea>
+      <button class="btn-primary" onclick="saveDay()">Enregistrer</button>
+      <div class="gap"></div>
+    </div>
+
+    <!-- OVERVIEW -->
+    <div id="s-overview" class="section">
+      <div class="section-label">Cette semaine</div>
+      <div class="metrics">
+        <div class="metric"><div class="metric-label">Anxiété moy.</div><div class="metric-val" id="ov-anx">—</div><div class="metric-sub">sur 10</div></div>
+        <div class="metric"><div class="metric-label">Sommeil moy.</div><div class="metric-val" id="ov-sleep">—</div><div class="metric-sub">heures</div></div>
+        <div class="metric"><div class="metric-label">Séances</div><div class="metric-val" id="ov-gym">—</div><div class="metric-sub">cette semaine</div></div>
+        <div class="metric"><div class="metric-label">Alignement</div><div class="metric-val" id="ov-align">—</div><div class="metric-sub">moy. / 10</div></div>
+      </div>
+      <div class="card">
+        <div class="small-label">Anxiété — 7 derniers jours</div>
+        <div class="bars" id="anx-bars"></div>
+        <div class="bar-days" id="anx-days"></div>
+      </div>
+      <div class="section-label">Patterns</div>
+      <div class="card" id="corr-card">
+        <p style="font-size:13px; color:var(--text3); font-family:var(--mono);">Les corrélations apparaîtront après 7+ jours de données.</p>
+      </div>
+      <div class="gap"></div>
+    </div>
+
+  </div>
+
+  <nav class="nav">
+    <div class="nav-item active" onclick="switchTab('mind',this)">
+      <span class="nav-icon">◐</span>
+      <span class="nav-label">Mind</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('body',this)">
+      <span class="nav-icon">△</span>
+      <span class="nav-label">Corps</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('finance',this)">
+      <span class="nav-icon">◈</span>
+      <span class="nav-label">€</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('projects',this)">
+      <span class="nav-icon">◻</span>
+      <span class="nav-label">Projets</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('align',this)">
+      <span class="nav-icon">◎</span>
+      <span class="nav-label">Align</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('overview',this)">
+      <span class="nav-icon">⊞</span>
+      <span class="nav-label">Vue</span>
+    </div>
+  </nav>
+</div>
+
+<div class="toast" id="toast">Enregistré ✓</div>
+
+<script>
+const DAYS = ['DIM','LUN','MAR','MER','JEU','VEN','SAM'];
+const MONTHS = ['jan','fév','mar','avr','mai','jun','jul','aoû','sep','oct','nov','déc'];
+
+let today = new Date();
+let todayKey = today.toISOString().split('T')[0];
+let txType = 'expense';
+let sliders = { anx:5, mood:5, world:5, sleep:7, gym:7, ganx:3, proj:3, sense:5, align:5 };
+
+function init() {
+  document.getElementById('top-date').textContent =
+    DAYS[today.getDay()] + ' ' + today.getDate() + ' ' + MONTHS[today.getMonth()] + ' ' + today.getFullYear();
+  loadToday();
+  renderOverview();
+  renderTxList();
+  updateBalance();
+  updateStreak();
+}
+
+function sv(key, val, isH) {
+  sliders[key] = parseFloat(val);
+  const el = document.getElementById('v-'+key);
+  if (el) el.textContent = isH ? val+'h' : val;
+}
+
+function toggleGym() {
+  document.getElementById('gym-extra').style.display =
+    document.getElementById('gym-on').checked ? 'block' : 'none';
+}
+
+function toggleTag(btn) { btn.classList.toggle('sel'); }
+
+function setTx(type) {
+  txType = type;
+  ['expense','income','bet'].forEach(t => document.getElementById('tb-'+t).classList.remove('sel'));
+  document.getElementById('tb-'+type).classList.add('sel');
+}
+
+function getStorage(key, def) {
+  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : def; } catch { return def; }
+}
+function setStorage(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+}
+
+function saveDay() {
+  const entry = {
+    date: todayKey,
+    anx: sliders.anx, mood: sliders.mood, world: sliders.world, sleep: sliders.sleep,
+    gym: document.getElementById('gym-on').checked, gymInt: sliders.gym, gymAnx: sliders.ganx,
+    nico: document.getElementById('nico-on').checked,
+    steps: document.getElementById('n-steps').value || null,
+    cal: document.getElementById('n-cal').value || null,
+    proj: sliders.proj, sense: sliders.sense, align: sliders.align,
+    trigger: document.getElementById('t-trigger').value,
+    relief: document.getElementById('t-relief').value,
+    journal: document.getElementById('t-journal').value,
+    bodyNotes: document.getElementById('t-body').value,
+    projWhat: document.getElementById('t-proj').value,
+    block: document.getElementById('t-block').value,
+    spark: document.getElementById('t-spark').value,
+    alignTags: [...document.querySelectorAll('#align-tags .tag.sel')].map(b => b.textContent),
+    alignNotes: document.getElementById('t-align').value,
+    ts: Date.now()
+  };
+  const entries = getStorage('ml_entries', {});
+  entries[todayKey] = entry;
+  setStorage('ml_entries', entries);
+  showToast('Enregistré ✓');
+  renderOverview();
+  updateStreak();
+}
+
+function loadToday() {
+  const entries = getStorage('ml_entries', {});
+  const e = entries[todayKey];
+  if (!e) return;
+  const set = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.value = val; };
+  sliders = { anx: e.anx||5, mood: e.mood||5, world: e.world||5, sleep: e.sleep||7, gym: e.gymInt||7, ganx: e.gymAnx||3, proj: e.proj||3, sense: e.sense||5, align: e.align||5 };
+  document.querySelectorAll('input[type=range]').forEach(r => {
+    const key = r.oninput?.toString().match(/'(\w+)'/)?.[1];
+    if (key && sliders[key] !== undefined) r.value = sliders[key];
+  });
+  Object.keys(sliders).forEach(k => {
+    const el = document.getElementById('v-'+k);
+    if (el) el.textContent = k === 'sleep' ? sliders[k]+'h' : sliders[k];
+  });
+  if (e.gym) { document.getElementById('gym-on').checked = true; document.getElementById('gym-extra').style.display = 'block'; }
+  if (e.nico !== undefined) document.getElementById('nico-on').checked = e.nico;
+  set('n-steps', e.steps); set('n-cal', e.cal);
+  set('t-trigger', e.trigger); set('t-relief', e.relief); set('t-journal', e.journal);
+  set('t-body', e.bodyNotes); set('t-proj', e.projWhat); set('t-block', e.block); set('t-spark', e.spark);
+  set('t-align', e.alignNotes);
+  if (e.alignTags) {
+    document.querySelectorAll('#align-tags .tag').forEach(btn => {
+      if (e.alignTags.includes(btn.textContent)) btn.classList.add('sel');
+    });
+  }
+}
+
+function addTx() {
+  const desc = document.getElementById('tx-desc').value.trim();
+  const amt = parseFloat(document.getElementById('tx-amt').value);
+  if (!desc || isNaN(amt) || amt <= 0) return;
+  const txs = getStorage('ml_txs', []);
+  const sign = txType === 'income' ? 1 : -1;
+  txs.push({ desc, amount: amt * sign, type: txType, date: todayKey, ts: Date.now() });
+  setStorage('ml_txs', txs);
+  document.getElementById('tx-desc').value = '';
+  document.getElementById('tx-amt').value = '';
+  renderTxList();
+  updateBalance();
+  showToast('Transaction ajoutée');
+}
+
+function renderTxList() {
+  const txs = getStorage('ml_txs', []);
+  const list = document.getElementById('tx-list');
+  if (!txs.length) { list.innerHTML = '<p style="font-size:13px; color:var(--text3); font-family:var(--mono);">Aucune transaction</p>'; return; }
+  const month = todayKey.slice(0,7);
+  const monthTxs = txs.filter(t => t.date && t.date.startsWith(month)).slice().reverse();
+  if (!monthTxs.length) { list.innerHTML = '<p style="font-size:13px; color:var(--text3); font-family:var(--mono);">Aucune transaction ce mois</p>'; return; }
+  list.innerHTML = monthTxs.map(tx => {
+    const cls = tx.type === 'bet' ? 'tx-bet' : tx.amount >= 0 ? 'tx-pos' : 'tx-neg';
+    const prefix = tx.amount >= 0 ? '+' : '';
+    const typeLabel = tx.type === 'income' ? 'entrée' : tx.type === 'bet' ? 'paris' : 'dépense';
+    return `<div class="tx-item"><div><div class="tx-desc">${tx.desc}</div><div class="tx-type">${typeLabel} · ${tx.date}</div></div><div class="tx-amt ${cls}">${prefix}€${Math.abs(tx.amount).toFixed(0)}</div></div>`;
+  }).join('');
+}
+
+function updateBalance() {
+  const txs = getStorage('ml_txs', []);
+  const month = todayKey.slice(0,7);
+  const bal = txs.filter(t => t.date && t.date.startsWith(month)).reduce((s,t) => s + t.amount, 0);
+  const el = document.getElementById('bal-display');
+  el.textContent = (bal >= 0 ? '+' : '') + '€' + Math.abs(Math.round(bal));
+  el.className = 'balance-big ' + (bal >= 0 ? 'bal-pos' : 'bal-neg');
+  const bets = txs.filter(t => t.date && t.date.startsWith(month) && t.type === 'bet').reduce((s,t) => s + t.amount, 0);
+  if (bets !== 0) document.getElementById('bal-sub').textContent = `paris: ${bets >= 0 ? '+' : ''}€${Math.round(bets)} ce mois`;
+}
+
+function renderOverview() {
+  const entries = getStorage('ml_entries', {});
+  const keys = Object.keys(entries).sort().slice(-7);
+  const days = keys.map(k => entries[k]);
+
+  if (days.length) {
+    const avg = (arr, fn) => (arr.reduce((s,d) => s + fn(d), 0) / arr.length).toFixed(1);
+    document.getElementById('ov-anx').textContent = avg(days, d => d.anx);
+    document.getElementById('ov-sleep').textContent = avg(days, d => d.sleep);
+    document.getElementById('ov-gym').textContent = days.filter(d => d.gym).length;
+    document.getElementById('ov-align').textContent = avg(days, d => d.align);
+  }
+
+  const barsEl = document.getElementById('anx-bars');
+  const daysEl = document.getElementById('anx-days');
+  const last7 = [...Array(7)].map((_,i) => {
+    const d = new Date(today); d.setDate(d.getDate() - (6-i));
+    const k = d.toISOString().split('T')[0];
+    return { key: k, day: DAYS[d.getDay()], entry: entries[k] || null };
+  });
+  barsEl.innerHTML = last7.map((d,i) => {
+    const h = d.entry ? Math.round((d.entry.anx / 10) * 100) : 8;
+    const isToday = d.key === todayKey;
+    const hasGym = d.entry?.gym;
+    const cls = isToday ? 'today' : hasGym ? 'gym-day' : '';
+    return `<div class="bar ${cls}" style="height:${h}%"></div>`;
+  }).join('');
+  daysEl.innerHTML = last7.map(d => `<span class="bar-day">${d.day.slice(0,1)}</span>`).join('');
+
+  renderCorrelations(days);
+}
+
+function renderCorrelations(days) {
+  const card = document.getElementById('corr-card');
+  if (days.length < 4) {
+    card.innerHTML = '<p style="font-size:13px; color:var(--text3); font-family:var(--mono);">Les corrélations apparaîtront après 7+ jours de données.</p>';
+    return;
+  }
+  const insights = [];
+  const gymDays = days.filter(d => d.gym);
+  const noGymDays = days.filter(d => !d.gym);
+  if (gymDays.length >= 2 && noGymDays.length >= 2) {
+    const avgGym = gymDays.reduce((s,d) => s + d.anx, 0) / gymDays.length;
+    const avgNo = noGymDays.reduce((s,d) => s + d.anx, 0) / noGymDays.length;
+    if (avgGym < avgNo - 0.8) insights.push({ pos: true, text: `Muscu → anxiété réduite (${avgGym.toFixed(1)} vs ${avgNo.toFixed(1)} sans)` });
+  }
+  const sorted = [...days].sort((a,b) => a.sleep - b.sleep);
+  const low = sorted.slice(0, Math.floor(sorted.length/2));
+  const high = sorted.slice(Math.ceil(sorted.length/2));
+  if (low.length && high.length) {
+    const avgLow = low.reduce((s,d) => s + d.anx, 0) / low.length;
+    const avgHigh = high.reduce((s,d) => s + d.anx, 0) / high.length;
+    if (avgLow > avgHigh + 0.8) insights.push({ pos: false, text: `Peu de sommeil → anxiété plus haute (${avgLow.toFixed(1)} vs ${avgHigh.toFixed(1)})` });
+  }
+  const sortedAlign = [...days].sort((a,b) => a.proj - b.proj);
+  const lowP = sortedAlign.slice(0, Math.floor(sortedAlign.length/2));
+  const highP = sortedAlign.slice(Math.ceil(sortedAlign.length/2));
+  if (lowP.length && highP.length) {
+    const aL = lowP.reduce((s,d) => s + d.align, 0) / lowP.length;
+    const aH = highP.reduce((s,d) => s + d.align, 0) / highP.length;
+    if (aH > aL + 0.8) insights.push({ pos: true, text: `Énergie projet → alignement plus élevé (${aH.toFixed(1)} vs ${aL.toFixed(1)})` });
+  }
+
+  if (!insights.length) {
+    card.innerHTML = '<p style="font-size:13px; color:var(--text3); font-family:var(--mono);">Pas encore assez de variance pour détecter des patterns clairs.</p>';
+    return;
+  }
+  card.innerHTML = insights.map(ins =>
+    `<div class="corr"><div class="corr-dot ${ins.pos ? 'corr-pos' : 'corr-neg'}"></div><div class="corr-text">${ins.text}</div></div>`
+  ).join('');
+}
+
+function updateStreak() {
+  const entries = getStorage('ml_entries', {});
+  let streak = 0;
+  for (let i = 0; i < 365; i++) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const k = d.toISOString().split('T')[0];
+    if (entries[k]) streak++; else break;
+  }
+  document.getElementById('top-streak').textContent = streak > 0 ? streak + ' jours' : '';
+}
+
+function switchTab(id, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('s-'+id).classList.add('active');
+  el.classList.add('active');
+  if (id === 'overview') renderOverview();
+  if (id === 'finance') { renderTxList(); updateBalance(); }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+init();
+</script>
+</body>
+</html>
